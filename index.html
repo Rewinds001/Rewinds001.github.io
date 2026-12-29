@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KH Visuals | Kyle Hackenberg</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef0f2;--ink:#171c22;--soft:#535d68;--line:#c9ced4;--accent:#9a5200}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14191f;--ink:#e8ebee;--soft:#9aa5b1;--line:#2d3640;--accent:#f0a43c}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Archivo,Arial,sans-serif}
+header,main,footer{max-width:72rem;margin:auto;padding:0 1.25rem}
+nav{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;justify-content:space-between;padding:1rem 0}
+nav div{display:flex;flex-wrap:wrap;gap:1.25rem}
+a{color:inherit}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2{font-stretch:125%;line-height:1.05;margin:0 0 1rem}
+h1{font-size:clamp(2.5rem,9vw,6rem);font-weight:800}
+h2{font-size:1.75rem}
+/* viewfinder corners */
+.hero{position:relative;min-height:70vh;display:flex;flex-direction:column;justify-content:flex-end;padding:2rem;background:center/cover}
+.hero.photo{color:#fff}
+.hero::before{content:"";position:absolute;inset:.75rem;--c:var(--accent) 0 0;
+background:linear-gradient(var(--c)) 0 0/40px 3px,linear-gradient(var(--c)) 0 0/3px 40px,
+linear-gradient(var(--c)) 100% 0/40px 3px,linear-gradient(var(--c)) 100% 0/3px 40px,
+linear-gradient(var(--c)) 0 100%/40px 3px,linear-gradient(var(--c)) 0 100%/3px 40px,
+linear-gradient(var(--c)) 100% 100%/40px 3px,linear-gradient(var(--c)) 100% 100%/3px 40px;background-repeat:no-repeat;pointer-events:none}
+section{padding:4rem 0;border-bottom:1px solid var(--line)}
+.photos{columns:3 16rem;column-gap:.75rem}
+figure{margin:0 0 .75rem;break-inside:avoid}
+img{max-width:100%;display:block;width:100%}
+figcaption{color:var(--soft);font-size:.9rem}
+.videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr));gap:1rem}
+iframe{width:100%;aspect-ratio:16/9;border:0}
+ul{list-style:none;padding:0;margin:0}
+li a{display:block;padding:1rem 0;border-top:1px solid var(--line);font-weight:600}
+.empty{color:var(--soft)}
+footer{padding-top:2rem;padding-bottom:2rem;color:var(--soft)}
+</style>
+</head>
+<body>
+<header>
+  <nav><strong id="brand"></strong>
+    <div><a href="#photo">Photo</a><a href="#video">Video</a><a href="#downloads">Downloads</a><a href="#clients">Client galleries</a><a href="#about">About</a></div>
+  </nav>
+  <div class="hero" id="hero"><h1 id="title"></h1><p id="tagline"></p></div>
+</header>
+<main>
+  <section id="photo"><h2>Photo</h2><div class="photos" id="photos"></div></section>
+  <section id="video"><h2>Video</h2><div class="videos" id="videos"></div></section>
+  <section id="downloads"><h2>Free downloads</h2><ul id="files"></ul></section>
+  <section id="clients"><h2>Client galleries</h2><p>Open your private gallery to view, buy and download your files.</p><ul id="galleries"></ul></section>
+  <section id="about"><h2>About</h2><p id="aboutText"></p><p id="contact"></p></section>
+</main>
+<footer id="foot"></footer>
+<script src="content.js"></script>
+<script>
+const S = window.SITE;
+const $ = id => document.getElementById(id);
+const make = (tag, props = {}, ...kids) => {
+  const el = Object.assign(document.createElement(tag), props);
+  el.append(...kids);
+  return el;
+};
+function fill(id, list, build, emptyText) {
+  $(id).append(...(list.length ? list.map(build) : [make("p", {className: "empty", textContent: emptyText})]));
+}
+$("brand").textContent = $("title").textContent = S.name;
+$("tagline").textContent = S.tagline;
+$("aboutText").textContent = S.about;
+$("foot").textContent = "© " + new Date().getFullYear() + " " + S.name;
+if (S.heroImage) {
+  $("hero").classList.add("photo");
+  $("hero").style.backgroundImage = `linear-gradient(transparent 40%, rgba(0,0,0,.7)), url("${S.heroImage}")`;
+}
+if (S.email) $("contact").append(make("a", {href: "mailto:" + S.email, textContent: "Email " + S.email}));
+fill("photos", S.photos, p => make("figure", {},
+  make("img", {src: p.src, alt: p.title, loading: "lazy"}),
+  make("figcaption", {textContent: p.title})), "New photos coming soon.");
+fill("videos", S.videos, v => make("iframe", {
+  src: "https://www.youtube-nocookie.com/embed/" + v.youtubeId,
+  title: v.title, allowFullscreen: true, loading: "lazy"}), "New videos coming soon.");
+fill("files", S.downloads, d => make("li", {},
+  make("a", {href: d.file, download: "", textContent: "Download " + d.title})), "No free downloads yet.");
+fill("galleries", S.clientGalleries, g => make("li", {},
+  make("a", {href: g.url, textContent: g.title})), "Galleries are sent to clients by private link.");
+</script>
+</body>
+</html>
